@@ -1,0 +1,7 @@
+name: rudr9-ponytail
+version: "1.0.1"
+description: "Per-profile Ponytail YAGNI reminder for RUDR9 Hermes profiles"
+author: Elevat / RUDR9 automation
+license: MIT
+provides_hooks:
+  - pre_llm_call
