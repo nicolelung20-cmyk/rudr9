@@ -13,8 +13,8 @@ This integration keeps the supplied role SOUL files as **reference-only** materi
 From this directory:
 
 ```bash
-./install-additive.sh --dry-run
-./install-additive.sh
+bash ./install-additive.sh --dry-run
+bash ./install-additive.sh
 ```
 
 The default install copies only `plugin/rudr9-ponytail/{__init__.py,plugin.yaml}` into `~/.hermes/plugins/rudr9-ponytail`. It does not enable the plugin and does not edit `~/.hermes/config.yaml`, any profile config, any `SOUL.md`, Ollama models, LaunchAgents, or running services.
