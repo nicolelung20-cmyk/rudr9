@@ -1,25 +1,7 @@
 name: rudr9-ponytail
-version: 1.0.0
-description: Always-on Ponytail intensity injector for RUDR9 Hermes profiles.
+version: "1.0.1"
+description: "Per-profile Ponytail YAGNI reminder for RUDR9 Hermes profiles"
 author: Elevat / RUDR9 automation
 license: MIT
-hooks:
+provides_hooks:
   - pre_llm_call
-skills:
-  - ponytail
-  - ponytail-review
-  - ponytail-audit
-  - ponytail-debt
-  - ponytail-gain
-  - ponytail-help
-commands:
-  - name: ponytail
-    description: Show or set Ponytail intensity (lite|full|ultra|off)
-  - name: ponytail-review
-    description: Quality review of current change
-  - name: ponytail-audit
-    description: Whole-repo quality and lean audit
-  - name: ponytail-debt
-    description: Harvest shortcut markers into a ledger
-  - name: ponytail-help
-    description: Quick reference card
