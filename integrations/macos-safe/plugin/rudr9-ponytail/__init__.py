@@ -1,13 +1,13 @@
 """
-rudr9-ponytail — always-on intensity injector for RUDR9 profiles.
+rudr9-ponytail — per-profile YAGNI reminder for Hermes Agent.
 
-Injects a short system reminder on every turn. Intensity is read from the
-profile name or PONYTAIL_DEFAULT_MODE environment override.
+The plugin is intentionally limited to one documented hook. Profile intensity
+comes from Hermes' HERMES_PROFILE environment variable; an optional environment
+override is scoped to the current Hermes process.
 """
 from __future__ import annotations
 
 import os
-from typing import Any
 
 ROLE_INTENSITY = {
     "default": "full",
@@ -36,33 +36,21 @@ End your reply with 1–2 lines: what you skipped + residual risk.
 
 
 def get_intensity(profile: str | None = None) -> str:
-    env = os.environ.get("PONYTAIL_DEFAULT_MODE", "").lower().strip()
-    if env in {"lite", "full", "ultra", "off"}:
-        return env
-    profile = (profile or os.environ.get("HERMES_PROFILE", "default")).lower()
-    return ROLE_INTENSITY.get(profile, "full")
+    override = os.environ.get("PONYTAIL_DEFAULT_MODE", "").lower().strip()
+    if override in {"lite", "full", "ultra", "off"}:
+        return override
+    active_profile = (profile or os.environ.get("HERMES_PROFILE", "default")).lower()
+    return ROLE_INTENSITY.get(active_profile, "full")
 
 
-def pre_llm_call(context: dict[str, Any]) -> dict[str, Any] | None:
-    intensity = get_intensity(context.get("profile"))
+def pre_llm_call(**kwargs):
+    """Inject Ponytail guidance using Hermes' documented context field."""
+    intensity = get_intensity()
     if intensity == "off":
         return None
-    reminder = LADDER.format(intensity=intensity)
-    return {
-        "system_append": reminder,
-        "metadata": {"ponytail_intensity": intensity},
-    }
+    return {"context": LADDER.format(intensity=intensity)}
 
 
-def on_command(command: str, args: str, context: dict[str, Any]) -> str | None:
-    cmd = command.lower().strip()
-    if cmd == "ponytail":
-        level = (args or "").strip().lower()
-        if level in {"lite", "full", "ultra", "off"}:
-            os.environ["PONYTAIL_DEFAULT_MODE"] = level
-            return f"Ponytail intensity set to **{level}** for this process."
-        current = get_intensity(context.get("profile"))
-        return f"Current Ponytail intensity: **{current}**. Usage: /ponytail lite|full|ultra|off"
-    if cmd in {"ponytail-review", "ponytail-audit", "ponytail-debt", "ponytail-help", "ponytail-gain"}:
-        return None
-    return None
+def register(ctx):
+    """Register the per-turn context hook with Hermes."""
+    ctx.register_hook("pre_llm_call", pre_llm_call)
